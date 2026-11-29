@@ -2,8 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+
+    <!-- Deliberately NO SCHEDULE_EXACT_ALARM and NO USE_EXACT_ALARM.
+         Every reminder this app schedules uses
+         AndroidScheduleMode.inexactAllowWhileIdle, so neither permission is
+         needed. USE_EXACT_ALARM is a Play restricted permission granted only
+         to alarm-clock and calendar apps; declaring it with no matching code
+         invites a policy rejection. flutter_local_notifications does not
+         declare either permission itself, so removing them here removes them
+         from the merged manifest. Verify after a build with:
+           aapt2 dump badging app-release.apk | grep EXACT -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
