@@ -22,7 +22,7 @@ import '../services/iap_service.dart';
 import 'upgrade/upgrade_screen.dart';
 
 /// Shown in the feedback email so a report arrives with the build attached.
-const String kAppVersionLabel = '1.1.4 (14)';
+const String kAppVersionLabel = '1.2.0 (16)';
 const String kFeedbackEmail = 'esellersstores@gmail.com';
 
 class SettingsScreen extends StatelessWidget {
@@ -280,20 +280,33 @@ class _PlanCard extends StatelessWidget {
 
     if (ent.isPremium) {
       return _Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          leading: Icon(Icons.verified, color: AppColors.gold),
-          title: Text(L10n.t.premiumActive,
-              style: TextStyle(
-                  color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-          subtitle: Text(L10n.t.thankYouEverythingUnlocked,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        child: Column(
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              leading: Icon(Icons.verified, color: AppColors.gold),
+              title: Text(L10n.t.premiumActive,
+                  style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600)),
+              subtitle: Text(L10n.t.thankYouEverythingUnlocked,
+                  style:
+                      TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            ),
+            // Only a real Play subscription has anything to manage. A
+            // grandfathered install has no billing behind it, so offering the
+            // row there would send the user to an empty Play screen.
+            if (ent.isSubscribed) ...[
+              Divider(height: 1, color: AppColors.surfaceElevated),
+              const _ManageSubscriptionTile(),
+            ],
+          ],
         ),
       );
     }
 
-    final subtitle = ent.inFreeLaunch
-        ? '${ent.freeLaunchDaysRemaining} ${L10n.t.daysLeftFree}'
+    final subtitle = ent.inFreePeriod
+        ? '${ent.freePeriodDaysRemaining} ${L10n.t.daysLeftFree}'
         : L10n.t.freePlanSubtitle;
 
     return _Card(
@@ -337,8 +350,39 @@ class _PlanCard extends StatelessWidget {
               }
             },
           ),
+          Divider(height: 1, color: AppColors.surfaceElevated),
+          const _ManageSubscriptionTile(),
         ],
       ),
+    );
+  }
+}
+
+/// Opens this app's entry in Google Play's subscription screen, where payment
+/// method, plan and cancellation actually live. Only Play can take those
+/// actions, so an in-app copy of that screen would be a facade.
+class _ManageSubscriptionTile extends StatelessWidget {
+  const _ManageSubscriptionTile();
+
+  static final Uri _url = Uri.parse(
+      'https://play.google.com/store/account/subscriptions'
+      '?sku=$kPremiumProductId&package=com.splashstars.focusly');
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(Icons.credit_card, color: AppColors.primaryLight),
+      title: Text(L10n.t.manageSubscription,
+          style: TextStyle(
+              color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
+      subtitle: Text(L10n.t.manageSubscriptionNote,
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+      trailing: Icon(Icons.open_in_new, size: 16, color: AppColors.textMuted),
+      onTap: () async {
+        await launchUrl(_url, mode: LaunchMode.externalApplication)
+            .catchError((_) => false);
+      },
     );
   }
 }
