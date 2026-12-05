@@ -283,26 +283,26 @@ class _PlanCard extends StatelessWidget {
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
           leading: Icon(Icons.verified, color: AppColors.gold),
-          title: Text(L10n.t.focuslyUnlocked,
+          title: Text(L10n.t.premiumActive,
               style: TextStyle(
                   color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
-          subtitle: Text(L10n.t.thankYouNoAdvertsEverythingIncluded,
+          subtitle: Text(L10n.t.thankYouEverythingUnlocked,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         ),
       );
     }
 
-    final subtitle = ent.isTrialActive
-        ? '${ent.daysRemaining} days left in your free trial'
-        : L10n.t.currentlyFreeSupportedByAdverts;
+    final subtitle = ent.inFreeLaunch
+        ? '${ent.freeLaunchDaysRemaining} ${L10n.t.daysLeftFree}'
+        : L10n.t.freePlanSubtitle;
 
     return _Card(
       child: Column(
         children: [
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            leading: Icon(Icons.block, color: AppColors.gold),
-            title: Text('Remove adverts — ${iap.priceLabel}',
+            leading: Icon(Icons.workspace_premium, color: AppColors.gold),
+            title: Text('${L10n.t.upgradeToPremium} — ${iap.priceLabel}',
                 style: TextStyle(
                     color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
             subtitle: Text(subtitle,
