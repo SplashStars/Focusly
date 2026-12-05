@@ -75,9 +75,9 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  /// Gentle notice in the final two weeks of the free launch period.
+  /// Gentle notice in the final two weeks of this install's free period.
   Widget _buildTrialNudge(EntitlementService ent) {
-    final days = ent.freeLaunchDaysRemaining;
+    final days = ent.freePeriodDaysRemaining;
     return Material(
       color: AppColors.primary.withOpacity(0.18),
       child: InkWell(
