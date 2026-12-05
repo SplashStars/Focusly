@@ -1,7 +1,7 @@
 name: focusly
 description: Focusly - Your Daily Planner. Tasks, habits & projects in one beautiful app.
 publish_to: 'none'
-version: 1.1.4+14
+version: 1.2.0+15
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -33,12 +33,13 @@ dependencies:
   uuid: ^4.5.0
   shared_preferences: ^2.3.2
 
-  # Monetisation: one-time unlock, or free with Google AdMob adverts.
+  # Monetisation: Focusly Premium, an annual subscription. No adverts at any
+  # tier, so there is no ads SDK here any more - that is what keeps "your data
+  # stays on your device" literally true.
   # 3.3.0+ pulls in_app_purchase_android 0.5.x, which upgrades the Google Play
   # Billing Library from 7.1.1 to 8.0.0 - mandatory for Play submissions since
   # 31 Aug 2026.
   in_app_purchase: ^3.3.0
-  google_mobile_ads: ^5.2.0
 
   # Beautiful UI
   google_fonts: ^6.2.1
