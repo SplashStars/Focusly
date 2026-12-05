@@ -207,7 +207,7 @@ class UpgradeScreen extends StatelessWidget {
 
   String _subtitle(EntitlementService ent) {
     if (ent.isPremium) return L10n.t.thankYouEverythingUnlocked;
-    if (ent.inFreeLaunch) return L10n.t.everythingFreeUntil;
+    if (ent.inFreePeriod) return L10n.t.everythingFreeUntil;
     return L10n.t.yourFreePeriodHasEnded;
   }
 }
