@@ -242,9 +242,11 @@
   "premiumActive": "प्रीमियम सक्रिय",
   "thankYouEverythingUnlocked": "धन्यवाद — सब कुछ अनलॉक है।",
   "yourFreePeriodHasEnded": "आपकी मुफ़्त अवधि समाप्त हो गई",
-  "everythingFreeUntil": "लॉन्च अवधि के दौरान सब कुछ मुफ़्त है",
+  "everythingFreeUntil": "आपके पहले 3 महीने सब कुछ मुफ़्त है",
   "daysLeftFree": "दिन बाकी — सब कुछ मुफ़्त",
-  "lastDayFree": "मुफ़्त लॉन्च अवधि का आख़िरी दिन",
+  "lastDayFree": "आपके 3 मुफ़्त महीनों का आख़िरी दिन",
   "freePlanSubtitle": "कार्य, आदतें, टाइमर और रिमाइंडर — हमेशा मुफ़्त",
-  "upgradeToPremium": "प्रीमियम में अपग्रेड करें"
+  "upgradeToPremium": "प्रीमियम में अपग्रेड करें",
+  "manageSubscription": "सदस्यता प्रबंधित करें",
+  "manageSubscriptionNote": "Google Play में भुगतान विधि बदलें या रद्द करें"
 }

@@ -242,9 +242,11 @@
   "premiumActive": "প্রিমিয়াম সক্রিয়",
   "thankYouEverythingUnlocked": "ধন্যবাদ — সবকিছু আনলক করা আছে।",
   "yourFreePeriodHasEnded": "আপনার বিনামূল্যের সময় শেষ হয়েছে",
-  "everythingFreeUntil": "লঞ্চ সময়কালে সবকিছু বিনামূল্যে",
+  "everythingFreeUntil": "আপনার প্রথম ৩ মাস সবকিছু বিনামূল্যে",
   "daysLeftFree": "দিন বাকি — সবকিছু বিনামূল্যে",
-  "lastDayFree": "বিনামূল্যে লঞ্চ সময়ের শেষ দিন",
+  "lastDayFree": "আপনার ৩ মাস বিনামূল্যের শেষ দিন",
   "freePlanSubtitle": "কাজ, অভ্যাস, টাইমার ও রিমাইন্ডার — চিরকাল বিনামূল্যে",
-  "upgradeToPremium": "প্রিমিয়ামে আপগ্রেড করুন"
+  "upgradeToPremium": "প্রিমিয়ামে আপগ্রেড করুন",
+  "manageSubscription": "সাবস্ক্রিপশন পরিচালনা করুন",
+  "manageSubscriptionNote": "Google Play-তে পেমেন্ট পদ্ধতি বদলান বা বাতিল করুন"
 }

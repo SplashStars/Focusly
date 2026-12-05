@@ -242,9 +242,11 @@
   "premiumActive": "الاشتراك المميز مفعّل",
   "thankYouEverythingUnlocked": "شكرًا لك — كل شيء مفتوح.",
   "yourFreePeriodHasEnded": "انتهت فترتك المجانية",
-  "everythingFreeUntil": "كل شيء مجاني خلال فترة الإطلاق",
+  "everythingFreeUntil": "كل شيء مجاني خلال أول 3 أشهر لك",
   "daysLeftFree": "يوم متبقٍ — كل شيء مجاني",
-  "lastDayFree": "آخر يوم في فترة الإطلاق المجانية",
+  "lastDayFree": "آخر يوم في أشهرك الثلاثة المجانية",
   "freePlanSubtitle": "المهام والعادات والمؤقت والتذكيرات — مجانية إلى الأبد",
-  "upgradeToPremium": "الترقية إلى النسخة المميزة"
+  "upgradeToPremium": "الترقية إلى النسخة المميزة",
+  "manageSubscription": "إدارة الاشتراك",
+  "manageSubscriptionNote": "غيّر طريقة الدفع أو ألغِ الاشتراك من Google Play"
 }

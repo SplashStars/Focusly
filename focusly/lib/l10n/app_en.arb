@@ -242,9 +242,11 @@
   "premiumActive": "Premium active",
   "thankYouEverythingUnlocked": "Thank you — everything is unlocked.",
   "yourFreePeriodHasEnded": "Your free period has ended",
-  "everythingFreeUntil": "Everything is free during the launch period",
+  "everythingFreeUntil": "Everything is free for your first 3 months",
   "daysLeftFree": "days left — everything free",
-  "lastDayFree": "Last day of the free launch period",
+  "lastDayFree": "Last day of your free 3 months",
   "freePlanSubtitle": "Tasks, habits, focus timer and reminders — free forever",
-  "upgradeToPremium": "Upgrade to Premium"
+  "upgradeToPremium": "Upgrade to Premium",
+  "manageSubscription": "Manage subscription",
+  "manageSubscriptionNote": "Change payment method or cancel in Google Play"
 }

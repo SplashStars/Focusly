@@ -242,9 +242,11 @@
   "premiumActive": "高级版已启用",
   "thankYouEverythingUnlocked": "谢谢 — 所有功能均已解锁。",
   "yourFreePeriodHasEnded": "你的免费期已结束",
-  "everythingFreeUntil": "上线推广期内全部免费",
+  "everythingFreeUntil": "前 3 个月全部功能免费",
   "daysLeftFree": "天后结束 — 当前全部免费",
-  "lastDayFree": "免费推广期的最后一天",
+  "lastDayFree": "3 个月免费期的最后一天",
   "freePlanSubtitle": "任务、习惯、计时器和提醒 — 永久免费",
-  "upgradeToPremium": "升级到高级版"
+  "upgradeToPremium": "升级到高级版",
+  "manageSubscription": "管理订阅",
+  "manageSubscriptionNote": "在 Google Play 更改付款方式或取消订阅"
 }

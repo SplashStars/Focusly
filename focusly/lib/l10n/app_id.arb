@@ -242,9 +242,11 @@
   "premiumActive": "Premium aktif",
   "thankYouEverythingUnlocked": "Terima kasih — semuanya terbuka.",
   "yourFreePeriodHasEnded": "Periode gratis Anda telah berakhir",
-  "everythingFreeUntil": "Semuanya gratis selama periode peluncuran",
+  "everythingFreeUntil": "Semuanya gratis selama 3 bulan pertama Anda",
   "daysLeftFree": "hari tersisa — semuanya gratis",
-  "lastDayFree": "Hari terakhir periode peluncuran gratis",
+  "lastDayFree": "Hari terakhir dari 3 bulan gratis Anda",
   "freePlanSubtitle": "Tugas, kebiasaan, pengatur waktu, dan pengingat — gratis selamanya",
-  "upgradeToPremium": "Tingkatkan ke Premium"
+  "upgradeToPremium": "Tingkatkan ke Premium",
+  "manageSubscription": "Kelola langganan",
+  "manageSubscriptionNote": "Ubah metode pembayaran atau batalkan di Google Play"
 }
