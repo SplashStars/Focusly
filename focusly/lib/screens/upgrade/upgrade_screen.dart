@@ -1,12 +1,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Upgrade Screen — shown once the 90-day free trial ends.
+// Upgrade Screen — Focusly Premium, an annual subscription.
 //
-// The user picks ONE of two ways to carry on. Both keep every feature:
-//   • Pay $2.99 once  — no adverts, forever
-//   • Continue free   — with adverts
+// This screen NEVER blocks the app. The free tier keeps tasks, habits, the
+// focus timer, Strict Mode and reminders forever, so the paywall is an offer,
+// not a gate, and "Not now" always works. That is deliberate: gating a core
+// verb is what earns one-star reviews.
 //
-// This screen is never shown during the trial, so a first-time user (and a
-// Play reviewer) always reaches the full app immediately.
+// There are no adverts in Focusly at any tier.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -22,18 +22,26 @@ class UpgradeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final iap = context.watch<IAPService>();
+    final ent = context.watch<EntitlementService>();
     final busy = iap.uiState == PurchaseUiState.loading ||
         iap.uiState == PurchaseUiState.pending;
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.close, color: AppColors.textSecondary),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 12),
               Center(
                 child: Container(
                   width: 72,
@@ -48,7 +56,7 @@ class UpgradeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                L10n.t.your3MonthsAreUp,
+                ent.isPremium ? L10n.t.premiumActive : L10n.t.focuslyPremium,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 24,
@@ -58,7 +66,7 @@ class UpgradeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                L10n.t.thanksForUsingFocuslyChooseHow,
+                _subtitle(ent),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.textSecondary,
@@ -68,68 +76,85 @@ class UpgradeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 28),
 
-              // ── Option 1: pay once ──────────────────────────────────────
-              _OptionCard(
-                highlighted: true,
-                badge: L10n.t.bestValue,
-                icon: Icons.workspace_premium,
-                iconColor: AppColors.gold,
-                title: L10n.t.unlockFocusly,
-                price: iap.priceLabel,
-                priceNote: L10n.t.oneTimePayment,
-                bullets: [
-                  L10n.t.noAdvertsEver,
-                  L10n.t.everyFeatureStaysUnlocked,
-                  L10n.t.payOnceNotASubscription,
-                  L10n.t.restoresFreeOnANewPhone,
-                ],
-                action: ElevatedButton(
-                  onPressed: busy ? null : () => context.read<IAPService>().buy(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.gold,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: busy
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : Text('Unlock for ${iap.priceLabel}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 15)),
-                ),
-              ),
-              const SizedBox(height: 16),
+              const _BenefitList(),
 
-              // ── Option 2: keep free, with adverts ───────────────────────
-              _OptionCard(
-                highlighted: false,
-                icon: Icons.campaign_outlined,
-                iconColor: AppColors.primaryLight,
-                title: L10n.t.continueFree,
-                price: L10n.t.free,
-                priceNote: L10n.t.supportedByAdverts,
-                bullets: [
-                  L10n.t.everyFeatureStaysUnlocked,
-                  L10n.t.aSmallBannerAdvertIsShown,
-                  L10n.t.nothingToPay,
-                  L10n.t.youCanUnlockLaterAtAny,
-                ],
-                action: OutlinedButton(
-                  onPressed: busy
-                      ? null
-                      : () => context.read<EntitlementService>().acceptAds(),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textPrimary,
-                    side: BorderSide(color: AppColors.surfaceHighlight),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+              const SizedBox(height: 24),
+
+              if (!ent.isPremium) ...[
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.gold.withOpacity(0.5)),
                   ),
-                  child: Text(L10n.t.continueWithAdverts,
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  child: Column(
+                    children: [
+                      Text(
+                        iap.priceLabel,
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        L10n.t.perYear,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: busy
+                              ? null
+                              : () => context.read<IAPService>().subscribe(),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.gold,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          child: busy
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: Colors.white),
+                                )
+                              : Text(
+                                  L10n.t.subscribeYearly,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        L10n.t.cancelAnytimeInPlay,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 18),
+                Text(
+                  L10n.t.freeTierStaysFree,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
+                ),
+              ],
 
               if (iap.error != null) ...[
                 const SizedBox(height: 16),
@@ -148,8 +173,8 @@ class UpgradeScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           iap.error!,
-                          style: TextStyle(
-                              color: AppColors.textSecondary, fontSize: 12),
+                          style:
+                              TextStyle(color: AppColors.error, fontSize: 12),
                         ),
                       ),
                     ],
@@ -158,18 +183,20 @@ class UpgradeScreen extends StatelessWidget {
               ],
 
               const SizedBox(height: 20),
-              Center(
-                child: TextButton(
-                  onPressed: busy ? null : () => context.read<IAPService>().restore(),
-                  child: Text(L10n.t.alreadyPaidRestorePurchase,
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              TextButton(
+                onPressed:
+                    busy ? null : () => context.read<IAPService>().restore(),
+                child: Text(
+                  L10n.t.restorePurchase,
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                L10n.t.yourTasksHabitsAndHistoryStay,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+              TextButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(
+                  L10n.t.notNow,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                ),
               ),
             ],
           ),
@@ -177,125 +204,52 @@ class UpgradeScreen extends StatelessWidget {
       ),
     );
   }
+
+  String _subtitle(EntitlementService ent) {
+    if (ent.isPremium) return L10n.t.thankYouEverythingUnlocked;
+    if (ent.inFreeLaunch) return L10n.t.everythingFreeUntil;
+    return L10n.t.yourFreePeriodHasEnded;
+  }
 }
 
-class _OptionCard extends StatelessWidget {
-  final bool highlighted;
-  final String? badge;
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String price;
-  final String priceNote;
-  final List<String> bullets;
-  final Widget action;
-
-  const _OptionCard({
-    required this.highlighted,
-    this.badge,
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.price,
-    required this.priceNote,
-    required this.bullets,
-    required this.action,
-  });
+class _BenefitList extends StatelessWidget {
+  const _BenefitList();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: highlighted ? AppColors.gold : AppColors.surfaceHighlight,
-          width: highlighted ? 2 : 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: iconColor, size: 22),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              if (badge != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    gradient: AppColors.goldGradient,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    badge!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                price,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                priceNote,
-                style: TextStyle(
-                    color: AppColors.textMuted, fontSize: 12),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          ...bullets.map(
-            (b) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+    final items = <String>[
+      L10n.t.unlimitedHistory,
+      L10n.t.advancedInsights,
+      L10n.t.premiumSoundscapes,
+      L10n.t.extraThemes,
+      L10n.t.backupAndExport,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: items
+          .map(
+            (text) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.check, size: 15, color: AppColors.success),
-                  const SizedBox(width: 8),
+                  Icon(Icons.check_circle, color: AppColors.gold, size: 19),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      b,
+                      text,
                       style: TextStyle(
-                          color: AppColors.textSecondary, fontSize: 13),
+                        color: AppColors.textPrimary,
+                        fontSize: 14,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          SizedBox(width: double.infinity, child: action),
-        ],
-      ),
+          )
+          .toList(),
     );
   }
 }
