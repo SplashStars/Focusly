@@ -19,10 +19,11 @@ import '../services/theme_controller.dart';
 import '../services/locale_controller.dart';
 import '../services/entitlement_service.dart';
 import '../services/iap_service.dart';
+import '../services/ads_service.dart';
 import 'upgrade/upgrade_screen.dart';
 
 /// Shown in the feedback email so a report arrives with the build attached.
-const String kAppVersionLabel = '1.2.0 (16)';
+const String kAppVersionLabel = '1.2.0 (17)';
 const String kFeedbackEmail = 'esellersstores@gmail.com';
 
 class SettingsScreen extends StatelessWidget {
@@ -307,7 +308,9 @@ class _PlanCard extends StatelessWidget {
 
     final subtitle = ent.inFreePeriod
         ? '${ent.freePeriodDaysRemaining} ${L10n.t.daysLeftFree}'
-        : L10n.t.freePlanSubtitle;
+        : ent.showAds
+            ? L10n.t.currentlyFreeSupportedByAdverts
+            : L10n.t.yourFreePeriodHasEnded;
 
     return _Card(
       child: Column(
@@ -352,6 +355,22 @@ class _PlanCard extends StatelessWidget {
           ),
           Divider(height: 1, color: AppColors.surfaceElevated),
           const _ManageSubscriptionTile(),
+          // Google requires a way back into the consent form wherever UMP says
+          // a privacy options entry point is required. It is false outside
+          // those regions, so most users never see this row.
+          if (context.watch<AdsService>().privacyOptionsRequired) ...[
+            Divider(height: 1, color: AppColors.surfaceElevated),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              leading: Icon(Icons.privacy_tip_outlined,
+                  color: AppColors.primaryLight),
+              title: Text(L10n.t.adPrivacyOptions,
+                  style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600)),
+              onTap: () => context.read<AdsService>().showPrivacyOptions(),
+            ),
+          ],
         ],
       ),
     );
