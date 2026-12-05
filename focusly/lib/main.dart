@@ -1,14 +1,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Focusly — Your Daily Planner
 //
-// Access model (v1.1.1):
-//   • Free for 90 days from first launch — every feature, no adverts
-//   • After that: pay $2.99 once (no adverts) OR continue free with adverts
+// Access model (v1.2.0):
+//   • Everyone is free, with every feature, until the end of the launch free
+//     period (one global clock, see EntitlementService).
+//   • After that: a permanent free tier — tasks, habits, focus timer, Strict
+//     Mode, reminders — plus Focusly Premium, an annual subscription.
+//   • No adverts, at any tier, ever.
 //
-// The app ALWAYS opens straight into MainScreen for new installs. The upgrade
-// choice only appears once the trial has actually elapsed — and from v1.1.4 it
-// is also reachable at any time from Settings, so choosing adverts is no
-// longer a one-way door.
+// The app ALWAYS opens straight into MainScreen. The paywall is an offer
+// reachable from Settings and the launch-period notice, never a gate.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -27,9 +28,7 @@ import 'l10n/app_localizations.dart';
 import 'services/focus_service.dart';
 import 'services/entitlement_service.dart';
 import 'services/iap_service.dart';
-import 'services/ads_service.dart';
 import 'screens/main_screen.dart';
-import 'screens/upgrade/upgrade_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -96,12 +95,12 @@ class FocuslyApp extends StatelessWidget {
         ChangeNotifierProvider<DailyReminderService>.value(value: dailyReminder),
         ChangeNotifierProvider<ThemeController>.value(value: themeController),
         ChangeNotifierProvider<LocaleController>.value(value: localeController),
-        ChangeNotifierProvider(create: (_) => AdsService()),
         ChangeNotifierProvider(
           create: (_) {
             final iap = IAPService();
-            // Persist the unlock whenever a purchase completes or is restored.
-            iap.onUnlocked = entitlement.grantPremium;
+            // Whatever Google Play says about the subscription is written
+            // straight back to the entitlement cache - there is no server.
+            iap.onSubscriptionState = entitlement.setSubscriptionActive;
             iap.initialize();
             return iap;
           },
@@ -120,25 +119,10 @@ class FocuslyApp extends StatelessWidget {
             locale: locales.locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const _AccessGate(),
+            home: const MainScreen(),
           );
         },
       ),
-    );
-  }
-}
-
-/// Routes to the app or the upgrade choice depending on entitlement state.
-class _AccessGate extends StatelessWidget {
-  const _AccessGate();
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<EntitlementService>(
-      builder: (context, ent, _) {
-        if (ent.mustChoose) return const UpgradeScreen();
-        return const MainScreen();
-      },
     );
   }
 }
