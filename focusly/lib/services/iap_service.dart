@@ -1,9 +1,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// IAP Service — one-time $2.99 unlock (product id: focusly_unlock)
+// IAP Service — Focusly Premium, an annual subscription (focusly_premium).
 //
-// Non-consumable: bought once, restored for free on reinstall or a new device.
-// NOTE: this NEVER blocks the app at launch. It is only reached after the
-// 90-day trial, and even then the user can choose adverts instead.
+// Annual only: there is no monthly plan, by design.
+//
+// There is no backend, so entitlement is read from Google Play on the device.
+// On every launch we ask Play to re-deliver active purchases; whatever it says
+// is written back to EntitlementService, which caches it for offline use. That
+// cache is what lets a cancelled subscription actually lapse: Play simply stops
+// re-delivering the purchase, we see nothing, and we record "not active".
+//
+// This NEVER blocks the app at launch. The free tier is a real product.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'dart:async';
@@ -11,7 +17,8 @@ import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import '../services/locale_controller.dart';
 
-const String kUnlockProductId = 'focusly_unlock';
+/// Play Console: Monetise > Products > Subscriptions.
+const String kPremiumProductId = 'focusly_premium';
 
 enum PurchaseUiState { idle, loading, pending, success, error }
 
@@ -24,20 +31,26 @@ class IAPService extends ChangeNotifier {
   PurchaseUiState _uiState = PurchaseUiState.idle;
   String? _error;
 
-  /// Set by the app so a successful purchase can persist the entitlement.
-  Future<void> Function()? onUnlocked;
+  /// True once we have seen an active subscription in the current query.
+  bool _sawActive = false;
+
+  /// Set by the app so Play's answer can be persisted.
+  Future<void> Function(bool active)? onSubscriptionState;
 
   bool get isAvailable => _available;
   ProductDetails? get product => _product;
   PurchaseUiState get uiState => _uiState;
   String? get error => _error;
 
-  /// Displayed price from the Play Store, falling back to a sensible default.
-  String get priceLabel => _product?.price ?? '\$2.99';
+  /// Localised price straight from Play, so the user sees their own currency.
+  /// The fallback is only ever shown if the store could not be reached.
+  String get priceLabel => _product?.price ?? r'$4.99';
 
   Future<void> initialize() async {
     _available = await _iap.isAvailable();
     if (!_available) {
+      // Store unreachable: say nothing about the subscription rather than
+      // wrongly reporting it inactive and locking out a paying user.
       notifyListeners();
       return;
     }
@@ -52,11 +65,30 @@ class IAPService extends ChangeNotifier {
       },
     );
 
-    final response = await _iap.queryProductDetails({kUnlockProductId});
+    final response = await _iap.queryProductDetails({kPremiumProductId});
     if (response.productDetails.isNotEmpty) {
       _product = response.productDetails.first;
     }
     notifyListeners();
+
+    await refreshEntitlement();
+  }
+
+  /// Ask Play to re-deliver active purchases, then record the answer.
+  ///
+  /// Play gives no "finished" callback, so we listen for a short window and
+  /// treat silence as "nothing active". That is the standard approach for an
+  /// app with no server, and the worst case is a user who re-opens the app.
+  Future<void> refreshEntitlement() async {
+    if (!_available) return;
+    _sawActive = false;
+    try {
+      await _iap.restorePurchases();
+    } catch (_) {
+      return; // Could not reach Play — leave the cached answer alone.
+    }
+    await Future<void>.delayed(const Duration(seconds: 4));
+    await onSubscriptionState?.call(_sawActive);
   }
 
   Future<void> _onPurchaseUpdate(List<PurchaseDetails> purchases) async {
@@ -69,8 +101,9 @@ class IAPService extends ChangeNotifier {
 
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
-          if (p.productID == kUnlockProductId) {
-            await onUnlocked?.call();
+          if (p.productID == kPremiumProductId) {
+            _sawActive = true;
+            await onSubscriptionState?.call(true);
             _uiState = PurchaseUiState.success;
             notifyListeners();
           }
@@ -94,8 +127,11 @@ class IAPService extends ChangeNotifier {
     }
   }
 
-  /// Start the Google Play purchase flow.
-  Future<void> buy() async {
+  /// Start the Google Play subscription flow.
+  ///
+  /// Subscriptions go through buyNonConsumable on Android; the plugin routes it
+  /// to the right Play Billing call from the product type.
+  Future<void> subscribe() async {
     if (!_available || _product == null) {
       _uiState = PurchaseUiState.error;
       _error = L10n.t.theStoreIsUnavailableRightNow;
@@ -117,21 +153,15 @@ class IAPService extends ChangeNotifier {
     }
   }
 
-  /// Restore a previous purchase (reinstall / new device).
+  /// Restore on a reinstall or a new phone.
   Future<void> restore() async {
     if (!_available) return;
     _uiState = PurchaseUiState.loading;
     _error = null;
     notifyListeners();
-    try {
-      await _iap.restorePurchases();
-      if (_uiState == PurchaseUiState.loading) {
-        _uiState = PurchaseUiState.idle;
-        notifyListeners();
-      }
-    } catch (e) {
-      _uiState = PurchaseUiState.error;
-      _error = e.toString();
+    await refreshEntitlement();
+    if (_uiState == PurchaseUiState.loading) {
+      _uiState = PurchaseUiState.idle;
       notifyListeners();
     }
   }
