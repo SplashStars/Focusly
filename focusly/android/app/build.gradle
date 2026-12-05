@@ -28,7 +28,7 @@ android {
         minSdk 23
         // Google Play requires target API 36 for submissions from 31 Aug 2026.
         targetSdk 36
-        versionCode 16
+        versionCode 17
         versionName "1.2.0"
         multiDexEnabled true
     }
