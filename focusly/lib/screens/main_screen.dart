@@ -21,9 +21,7 @@ import 'reports/reports_screen.dart';
 import 'tasks/add_edit_task_screen.dart';
 import 'upgrade/upgrade_screen.dart';
 import '../services/entitlement_service.dart';
-import '../services/ads_service.dart';
 import '../services/nav_service.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../services/locale_controller.dart';
 
 class MainScreen extends StatefulWidget {
@@ -69,7 +67,6 @@ class _MainScreenState extends State<MainScreen> {
               children: _screens,
             ),
           ),
-          if (ent.showAds) const _AdBanner(),
         ],
       ),
       bottomNavigationBar: _buildBottomNav(currentIndex),
@@ -78,9 +75,9 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  /// Gentle reminder in the final two weeks of the free trial.
+  /// Gentle notice in the final two weeks of the free launch period.
   Widget _buildTrialNudge(EntitlementService ent) {
-    final days = ent.daysRemaining;
+    final days = ent.freeLaunchDaysRemaining;
     return Material(
       color: AppColors.primary.withOpacity(0.18),
       child: InkWell(
@@ -97,8 +94,8 @@ class _MainScreenState extends State<MainScreen> {
               Expanded(
                 child: Text(
                   days == 1
-                      ? L10n.t.lastDayOfYourFreeTrial
-                      : '$days days left in your free trial',
+                      ? L10n.t.lastDayFree
+                      : '$days ${L10n.t.daysLeftFree}',
                   style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 12,
@@ -287,60 +284,6 @@ class _AddOptionCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-
-/// Banner advert shown only to users who chose adverts over the one-time unlock.
-class _AdBanner extends StatefulWidget {
-  const _AdBanner();
-
-  @override
-  State<_AdBanner> createState() => _AdBannerState();
-}
-
-class _AdBannerState extends State<_AdBanner> {
-  BannerAd? _ad;
-  bool _loaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _init();
-  }
-
-  Future<void> _init() async {
-    final ads = context.read<AdsService>();
-    await ads.initialize();
-    if (!mounted) return;
-    final banner = ads.createBanner(
-      onLoaded: () {
-        if (mounted) setState(() => _loaded = true);
-      },
-      onFailed: () {
-        if (mounted) setState(() => _loaded = false);
-      },
-    );
-    _ad = banner;
-    await banner.load();
-  }
-
-  @override
-  void dispose() {
-    _ad?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_ad == null || !_loaded) return const SizedBox.shrink();
-    return Container(
-      color: AppColors.surface,
-      width: double.infinity,
-      height: _ad!.size.height.toDouble(),
-      alignment: Alignment.center,
-      child: AdWidget(ad: _ad!),
     );
   }
 }
