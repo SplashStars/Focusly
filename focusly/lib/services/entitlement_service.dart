@@ -2,11 +2,11 @@
 // Entitlement Service — decides what the user is allowed to do.
 //
 // Access model (v1.2.0):
-//   1. Everyone is free, with every feature, until the end of the launch free
-//      period: kCommercialLaunch + 3 months. ONE global clock, not a per-install
-//      countdown, so the free launch is a real phase of the business rather than
-//      a rolling trial that never ends.
-//   2. After that date:
+//   1. Every install gets 3 months free, with every feature, counted from ITS
+//      OWN first launch. The clock is per-install and rolling: someone who
+//      installs two years from now still gets their own three months. There is
+//      no fixed company-wide launch date.
+//   2. After those 3 months:
 //        • Grandfathered installs  -> premium forever, free
 //        • Active subscribers      -> premium
 //        • Everyone else           -> the free tier, which keeps tasks, habits,
@@ -15,27 +15,21 @@
 //
 // There is no server. Subscription state comes from Google Play Billing on the
 // device, cached so a user who opens the app on a plane is not locked out.
+//
+// The first-launch stamp is the only thing the free period depends on, so
+// clearing app data restarts it. That is a known, accepted trade: the
+// alternative needs a server, and this app deliberately has none.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The official commercial launch date.
-///
-/// CHANGE THIS before shipping. Everything free runs from here to +3 months,
-/// and the date is also shown to users, so it must be the real one.
-final DateTime kCommercialLaunch = DateTime.utc(2026, 12, 31);
-
-/// Length of the free launch phase.
-const int kFreeLaunchDays = 92; // ~3 months
-
-/// The moment the free launch phase ends and premium starts mattering.
-final DateTime kFreePeriodEnds =
-    kCommercialLaunch.add(const Duration(days: kFreeLaunchDays));
+/// How long every new install is free for, counted from its first launch.
+const int kFreePeriodDays = 92; // 3 months
 
 enum AccessState {
-  /// Inside the global free launch window — everyone has everything.
-  freeLaunch,
+  /// Inside this install's own 3-month free period — everything is unlocked.
+  freePeriod,
 
   /// Premium: an active subscription, or an install we grandfathered.
   premium,
@@ -97,14 +91,21 @@ class EntitlementService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// True while the global free launch window is still open.
-  bool get inFreeLaunch => DateTime.now().toUtc().isBefore(kFreePeriodEnds);
+  /// Whole days this install has been in use.
+  int get daysUsed {
+    if (_firstLaunch == null) return 0;
+    final d = DateTime.now().difference(_firstLaunch!).inDays;
+    return d < 0 ? 0 : d; // guards a clock set backwards
+  }
 
-  /// Whole days left in the free launch window (0 once it has closed).
-  int get freeLaunchDaysRemaining {
-    final left = kFreePeriodEnds.difference(DateTime.now().toUtc()).inDays;
+  /// Whole days left in this install's own free period (0 once it has run out).
+  int get freePeriodDaysRemaining {
+    final left = kFreePeriodDays - daysUsed;
     return left < 0 ? 0 : left;
   }
+
+  /// True while this install's own 3-month free period is still running.
+  bool get inFreePeriod => freePeriodDaysRemaining > 0;
 
   /// A cached subscription answer is only trusted for a while.
   bool get _subTrusted {
@@ -113,10 +114,15 @@ class EntitlementService extends ChangeNotifier {
     return DateTime.now().difference(_subChecked!).inDays <= _offlineGraceDays;
   }
 
+  /// True when the user actually has a live Play subscription, as opposed to
+  /// being grandfathered or inside the free period. The Settings screen uses
+  /// this to decide whether there is anything to manage in Google Play.
+  bool get isSubscribed => _subTrusted;
+
   AccessState get state {
     if (_grandfathered) return AccessState.premium;
     if (_subTrusted) return AccessState.premium;
-    if (inFreeLaunch) return AccessState.freeLaunch;
+    if (inFreePeriod) return AccessState.freePeriod;
     return AccessState.free;
   }
 
@@ -124,12 +130,12 @@ class EntitlementService extends ChangeNotifier {
   bool get hasFullAccess => state != AccessState.free;
 
   /// True when premium specifically is owned, rather than merely being inside
-  /// the free launch window. Used by the paywall to decide what to offer.
+  /// the free period. Used by the paywall to decide what to offer.
   bool get isPremium => state == AccessState.premium;
 
-  /// Show a gentle heads-up in the last fortnight of the free launch window.
+  /// Show a gentle heads-up in the last fortnight of the free period.
   bool get shouldNudge =>
-      state == AccessState.freeLaunch && freeLaunchDaysRemaining <= 14;
+      state == AccessState.freePeriod && freePeriodDaysRemaining <= 14;
 
   /// Record what Google Play told us about the subscription.
   ///
