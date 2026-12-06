@@ -2,14 +2,16 @@
 // Focusly — Your Daily Planner
 //
 // Access model (v1.2.0):
-//   • Everyone is free, with every feature, until the end of the launch free
-//     period (one global clock, see EntitlementService).
-//   • After that: a permanent free tier — tasks, habits, focus timer, Strict
-//     Mode, reminders — plus Focusly Premium, an annual subscription.
-//   • No adverts, at any tier, ever.
+//   • Every install is free for 3 months from its own first launch — every
+//     feature, no adverts.
+//   • After that the user picks one, and both keep every feature:
+//       - carry on free, with a banner advert
+//       - Focusly Premium, an annual subscription, no adverts
+//   • Existing installs keep whatever they already had: anyone on adverts
+//     stays on adverts, anyone who paid keeps premium permanently.
 //
-// The app ALWAYS opens straight into MainScreen. The paywall is an offer
-// reachable from Settings and the launch-period notice, never a gate.
+// The choice screen is the ONLY thing that ever stands in front of the app,
+// and only once the free period has actually run out.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:flutter/material.dart';
@@ -28,7 +30,9 @@ import 'l10n/app_localizations.dart';
 import 'services/focus_service.dart';
 import 'services/entitlement_service.dart';
 import 'services/iap_service.dart';
+import 'services/ads_service.dart';
 import 'screens/main_screen.dart';
+import 'screens/upgrade/upgrade_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -95,6 +99,7 @@ class FocuslyApp extends StatelessWidget {
         ChangeNotifierProvider<DailyReminderService>.value(value: dailyReminder),
         ChangeNotifierProvider<ThemeController>.value(value: themeController),
         ChangeNotifierProvider<LocaleController>.value(value: localeController),
+        ChangeNotifierProvider(create: (_) => AdsService()),
         ChangeNotifierProvider(
           create: (_) {
             final iap = IAPService();
@@ -119,10 +124,26 @@ class FocuslyApp extends StatelessWidget {
             locale: locales.locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const MainScreen(),
+            home: const _AccessGate(),
           );
         },
       ),
+    );
+  }
+}
+
+/// Shows the choice screen only when the free period has run out and the user
+/// has not yet picked adverts or Premium. Every other state goes straight in.
+class _AccessGate extends StatelessWidget {
+  const _AccessGate();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<EntitlementService>(
+      builder: (context, ent, _) {
+        if (ent.mustChoose) return const UpgradeScreen();
+        return const MainScreen();
+      },
     );
   }
 }
